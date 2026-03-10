@@ -558,16 +558,6 @@ export function ChatBot() {
           };
         }
         
-        // Validação ICP: bloqueia se tiver menos de 6 colaboradores
-        if (numero < 6) {
-          return {
-            isValid: false,
-            normalizedValue: numero.toString(),
-            shouldBlock: true,
-            feedback: 'Entendo! No momento, nossas soluções são focadas em empresas com estrutura um pouco maior (a partir de 6 colaboradores). Quando sua equipe crescer, teremos prazer em apresentar como a IA pode impulsionar seus resultados! 💪'
-          };
-        }
-        
         return { 
           isValid: true, 
           normalizedValue: numero.toString()
