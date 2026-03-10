@@ -47,7 +47,21 @@ export function validateCorporateEmail(email: string): ValidationResult {
 // Validação de telefone brasileiro
 export function validatePhone(phone: string): ValidationResult {
   // Remove tudo que não é número
-  const cleanPhone = phone.replace(/\D/g, '');
+  let cleanPhone = phone.replace(/\D/g, '');
+
+  // Se vier com DDI (12 ou 13 dígitos), remove os primeiros dígitos do DDI
+  // Ex: +55 (88) 98189-9242 → 558898189924 → remove "55" → 8898189924 (10 dígitos)
+  // DDI pode ter 1 a 3 dígitos; aqui tratamos caso o número local fique com 10 ou 11
+  if (cleanPhone.length > 11) {
+    // Tenta remover prefixos de DDI comuns: 1, 2, 3 dígitos
+    for (const ddiLen of [2, 1, 3]) {
+      const sem = cleanPhone.substring(ddiLen);
+      if (sem.length === 10 || sem.length === 11) {
+        cleanPhone = sem;
+        break;
+      }
+    }
+  }
   
   // Valida quantidade de dígitos (10 ou 11 dígitos)
   // 10 dígitos: XX XXXX-XXXX (fixo)
@@ -111,24 +125,9 @@ export function validateFaturamento(faturamento: string): ValidationResult {
   return { isValid: true };
 }
 
-// Validação de número de colaboradores - Qualificação ICP
-export function validateColaboradores(colaboradores: string): ValidationResult {
-  const numerosBaixos = ['1', '2', '3', '4', '5', 'até 5', 'menos de 5'];
-  
-  const colaboradoresNormalizado = colaboradores.toLowerCase().trim();
-
-  const isEquipePequena = numerosBaixos.some(pattern =>
-    colaboradoresNormalizado === pattern || colaboradoresNormalizado.includes(pattern)
-  );
-
-  if (isEquipePequena) {
-    return {
-      isValid: false,
-      shouldBlock: true,
-      message: 'Entendo! No momento, nossas soluções são focadas em empresas com estrutura um pouco maior (a partir de 6 colaboradores). Quando sua equipe crescer, teremos prazer em apresentar como a IA pode impulsionar seus resultados! 💪'
-    };
-  }
-
+// Validação de número de colaboradores - sem restrição de ICP
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+export function validateColaboradores(_colaboradores: string): ValidationResult {
   return { isValid: true };
 }
 
